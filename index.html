@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>من طالب إلى موظف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* هوية «من طالب إلى موظف»: الألوان والخط من ملف العرض نفسه */
+:root{
+  --deep:#112545;      /* خلفية الغلاف والفواصل والبطاقة الداكنة */
+  --navy:#2E3067;      /* العناوين */
+  --green:#3EB873;     /* التمييز */
+  --green-ink:#1E7A4A;
+  --green-soft:#E8F6EE;
+  --ink:#33404D;
+  --muted:#6B7782;
+  --card:#F2F5F8;
+  --line:#C9D6E4;
+  --num:#2B4A78;       /* رقم الفاصل */
+  --late:#FF8A80;
+  --font:"Dubai","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:#0A1730}
+button{font-family:inherit;cursor:pointer}
+[hidden]{display:none !important}
+
+/* ---------- عرض المدرّب ---------- */
+.presenter{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.vwrap{flex:1;min-height:0;display:grid;place-items:center}
+.viewport{position:relative;overflow:hidden}
+.stage{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0;background:#fff;overflow:hidden;direction:rtl}
+.stage.dark{background:var(--deep);color:#fff}
+.stage.video{background:#000}
+.logo{position:absolute;left:32px;top:24px;width:140px}
+.band{position:absolute;left:24px;right:24px;bottom:22px;width:1232px}
+.stage.dark .band{opacity:.85}
+
+.title{position:absolute;right:80px;left:80px;top:84px;margin:0;font-size:40px;font-weight:700;color:var(--navy);line-height:1.25}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.stage .badges{position:absolute;right:80px;left:80px;top:160px}
+.b{display:inline-flex;align-items:center;height:34px;padding:0 20px;border-radius:17px;font-size:15px;font-weight:700;background:var(--card);color:var(--navy);white-space:nowrap}
+.b-n{background:var(--green);color:#fff}
+.b-p{background:var(--green-soft);color:var(--green-ink)}
+.b-ghost{background:rgba(255,255,255,.08);color:#C9D6E4}
+.b-sub{background:var(--deep);color:#fff}
+
+/* المهمة: عنوان، وهدف، ومعيار الإنجاز، ومؤقت، ورمز QR. الأوامر نفسها في صفحة الطلاب */
+.t-badges{position:absolute;right:80px;top:100px;display:flex;gap:10px}
+.t-title{position:absolute;right:80px;left:480px;top:146px;margin:0;font-size:48px;font-weight:700;color:var(--navy);line-height:1.2}
+.t-goal{position:absolute;right:80px;left:480px;top:226px;margin:0;font-size:25px;line-height:1.55;color:var(--ink)}
+.t-done{position:absolute;right:80px;left:480px;top:366px}
+.t-done .t-l{font-size:16px;font-weight:700;color:var(--muted);margin-bottom:14px}
+.t-done ul{list-style:none;margin:0;padding:0}
+.t-done li{position:relative;padding-right:28px;font-size:22px;line-height:1.5;margin-bottom:12px;color:var(--ink)}
+.t-done li::before{content:"";position:absolute;right:0;top:12px;width:11px;height:11px;background:var(--green)}
+.t-side{position:absolute;left:80px;top:110px;width:340px;height:510px;background:var(--deep);border-radius:20px;color:#fff;display:flex;flex-direction:column;align-items:center;padding:30px 24px 26px;text-align:center}
+.t-side .tm-label{font-size:15px;color:#C9D6E4}
+.t-side .tm-digits{font-size:92px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums;line-height:1.1;direction:ltr}
+.t-side.over .tm-digits{color:var(--late)}
+.t-side .tm-ctl{display:flex;gap:6px;margin-top:6px;opacity:.45}
+.t-side .tm-ctl:hover{opacity:1}
+.t-side .tm-ctl button{height:28px;min-width:34px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:13px}
+.t-side hr{width:100%;border:0;border-top:1px solid rgba(255,255,255,.14);margin:22px 0}
+.t-side .qr-code{width:164px;height:164px;padding:8px;background:#fff;border-radius:12px;display:grid;place-items:center}
+.t-side .qr-code img,.t-side .qr-code canvas{width:148px !important;height:148px !important}
+.t-side .qr-cap{margin-top:12px;font-size:15px;color:#C9D6E4;line-height:1.5}
+.t-side .qr-miss{font-size:12px;color:var(--muted);line-height:1.5;padding:8px}
+
+/* أزرار وعناصر مشتركة مع صفحة الطلاب */
+.pnote{font-size:13px;color:var(--green-ink);font-weight:600}
+.pact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{height:38px;padding:0 16px;border-radius:19px;font-size:14px;font-weight:700;border:1.5px solid var(--navy);background:#fff;color:var(--navy)}
+.btn:hover{background:var(--card)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:#252757}
+.btn-green{background:var(--green);border-color:var(--green);color:#fff}
+.l1{font-size:14px;color:#C9D6E4;margin-bottom:6px}
+.check{margin:0;font-size:14.5px;line-height:1.55}
+
+/* مباشر وفاصل وغلاف */
+.live{position:absolute;right:80px;left:80px;top:150px}
+.live .badges{position:static;margin-bottom:24px}
+.live-title{margin:0;font-size:48px;font-weight:700;color:var(--green);line-height:1.25}
+.live-sub{margin:10px 0 0;font-size:24px;color:#C9D6E4}
+.points{list-style:none;margin:36px 0 0;padding:0;max-width:960px}
+.points li{position:relative;padding-right:28px;font-size:25px;line-height:1.5;margin-bottom:18px}
+.points li::before{content:"";position:absolute;right:0;top:14px;width:11px;height:11px;background:var(--green)}
+.q{margin-top:30px;max-width:960px;padding:14px 22px;border-right:4px solid var(--green);background:rgba(255,255,255,.06);border-radius:4px 0 0 4px;font-size:24px;line-height:1.5}
+.q b{color:var(--green)}
+
+.div-num{position:absolute;right:66px;top:300px;font-size:64px;font-weight:700;color:var(--num);direction:ltr}
+.div-title{position:absolute;right:66px;left:80px;top:396px;margin:0;font-size:44px;font-weight:700;color:var(--green)}
+.div-sub{position:absolute;right:66px;left:80px;top:478px;margin:0;font-size:24px;color:#C9D6E4}
+
+.cover-logo{position:absolute;left:64px;top:76px;width:292px}
+.cover-title{position:absolute;right:120px;top:262px;margin:0;font-size:46px;font-weight:700;color:var(--green)}
+.cover-sub{position:absolute;right:120px;top:352px;margin:0;font-size:25px;color:#fff}
+.cover-meta{position:absolute;right:120px;top:410px;margin:0;font-size:18px;color:#C9D6E4}
+.cover-band{position:absolute;left:64px;width:1152px;top:512px}
+
+.try-label{position:absolute;right:80px;top:92px;background:var(--deep);color:#fff;height:36px;padding:0 24px;border-radius:18px;display:flex;align-items:center;font-size:15px;font-weight:700}
+.try-q{position:absolute;right:140px;left:140px;top:200px;margin:0;text-align:center;font-size:34px;font-weight:700;color:var(--navy);line-height:1.6;white-space:pre-line}
+.try-q code{direction:ltr;unicode-bidi:isolate;font-family:Consolas,"Courier New",monospace;background:var(--card);padding:2px 12px;border-radius:8px;color:var(--green-ink)}
+.try-hint{position:absolute;right:140px;left:140px;top:470px;margin:0;text-align:center;font-size:21px;color:var(--muted)}
+
+/* الفيديو */
+.stage video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+.v-over{position:absolute;inset:0;background:var(--deep);color:#fff}
+.v-over .badges{position:absolute;right:80px;top:250px}
+.v-title{position:absolute;right:80px;left:260px;top:304px;margin:0;font-size:46px;font-weight:700;color:var(--green);line-height:1.25}
+.v-sub{position:absolute;right:80px;left:260px;top:378px;margin:0;font-size:22px;color:#C9D6E4}
+.v-play{position:absolute;left:110px;top:270px;width:120px;height:120px;border-radius:50%;border:0;background:var(--green);display:grid;place-items:center}
+.v-play svg{width:44px;height:44px;margin-left:8px}
+.v-next{position:absolute;right:80px;top:452px;font-size:20px;color:#fff}
+.v-next b{color:var(--green)}
+
+/* الشريط السفلي */
+/* يختفي ما لم تحرّك الفأرة، فلا يراه الطلاب في المشاركة. H يثبّته */
+.bar{position:fixed;left:0;right:0;bottom:0;height:46px;z-index:5;display:flex;align-items:center;gap:14px;padding:0 16px;background:rgba(10,23,48,.94);color:#C9D6E4;font-size:13.5px;direction:rtl;opacity:0;pointer-events:none}
+.presenter.bar-on .bar,.presenter.bar-pin .bar{opacity:1;pointer-events:auto}
+.bar button{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-size:13px}
+.bar button:hover{background:rgba(255,255,255,.08)}
+.bar .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .late{color:var(--late)} .bar .early{color:var(--green)}
+.bar .mini{color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* جدول الورشة */
+.agenda{position:fixed;inset:0;background:rgba(6,14,30,.82);display:flex;justify-content:center;align-items:flex-start;padding:32px 16px;z-index:10;overflow:auto}
+.ag-panel{background:#fff;width:min(860px,100%);border-radius:16px;padding:24px 28px}
+.ag-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.ag-head h2{margin:0;color:var(--navy);font-size:26px}
+.ag-total{color:var(--muted);font-size:15px;margin-bottom:12px}
+.ag-sec{margin:16px 0 6px;font-size:14px;font-weight:700;color:var(--green-ink)}
+.ag-row{display:grid;grid-template-columns:52px 68px 1fr 70px 64px;gap:10px;align-items:center;width:100%;text-align:right;border:0;background:none;padding:7px 10px;border-radius:8px;font-size:15px;color:var(--ink)}
+.ag-row:hover{background:var(--card)}
+.ag-row.cur{background:var(--green-soft);font-weight:700}
+.ag-type{font-size:12px;font-weight:700;color:var(--navy);background:var(--card);border-radius:10px;padding:2px 8px;text-align:center}
+.ag-type.t-task{background:var(--green);color:#fff}
+.ag-type.t-live{background:var(--deep);color:#fff}
+.ag-at,.ag-min{font-variant-numeric:tabular-nums;color:var(--muted);text-align:left}
+.ag-at{direction:ltr}
+.ag-miss{color:var(--late);font-size:12px;font-weight:700}
+
+.toast{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 20px;border-radius:20px;font-size:15px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+
+/* ---------- صفحة الطلاب ---------- */
+body.student{background:#fff;color:var(--ink)}
+.s-head{background:var(--deep);color:#fff;padding:24px 16px 28px}
+.s-wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.s-head .s-wrap{padding:0}
+.s-logo{width:132px;display:block;margin-bottom:18px}
+.s-head h1{margin:0;font-size:30px;color:var(--green)}
+.s-head p{margin:6px 0 0;color:#C9D6E4;font-size:16px;line-height:1.6}
+.s-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.s-nav a{font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border-radius:14px;padding:5px 12px;text-decoration:none}
+.s-nav a.on{background:var(--green);color:#fff}
+.s-note{margin:18px 0 0;padding:12px 16px;background:var(--green-soft);border-radius:10px;font-size:15px;line-height:1.6;color:var(--ink)}
+.s-note a{color:var(--green-ink);font-weight:700}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;scroll-margin-top:16px}
+.card.on{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.card .badges .b{height:28px;padding:0 14px;font-size:13px;border-radius:14px}
+.card h2{margin:12px 0 6px;color:var(--navy);font-size:24px}
+.card .goal{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--navy);line-height:1.5}
+.sp{margin:14px 0}
+.sp-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px;font-size:15px;color:var(--navy)}
+.sp pre{margin:0;background:var(--card);border-radius:12px;padding:12px 14px;font-family:var(--font);font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;color:var(--ink)}
+.sdone{background:var(--deep);color:#fff;border-radius:12px;padding:14px 16px;margin-top:14px}
+.sdone label{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.5;margin:6px 0;cursor:pointer}
+.sdone input{width:18px;height:18px;margin-top:3px;accent-color:var(--green);flex:0 0 auto}
+.card .check{color:var(--ink);font-size:15px;margin-top:12px}
+.card .check b{color:var(--green-ink)}
+.card .try-text{font-size:20px;font-weight:700;color:var(--navy);line-height:1.7;white-space:pre-line}
+.card .try-text code{direction:ltr;unicode-bidi:isolate;font-family:Consolas,monospace;background:var(--card);padding:1px 8px;border-radius:6px;color:var(--green-ink)}
+.s-foot{padding:24px 16px 40px}
+.s-foot img{width:100%;max-width:860px;display:block;margin:0 auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* =====================================================================
+   الإعدادات — عدّل هنا قبل الورشة
+   ===================================================================== */
+const CONFIG = {
+  // رابط النسخة المنشورة من هذه الصفحة، يفتحه الطلاب (رمز QR وزر «انسخ الرابط»).
+  // اتركه فارغًا إن كنت تعرض الصفحة نفسها من رابط http(s).
+  studentUrl: '',
+  // رابط مواد الورشة (Google Drive). يظهر في صفحة الطلاب إن وُجد.
+  materialsUrl: '',
+  // مدة التطبيق بعد كل فيديو = مدة الفيديو × هذا المعامل، ولا تقل عن minTask دقائق.
+  taskFactor: 1.5,
+  minTask: 3,
+  // أطول رابط يحمل الأمر إلى ChatGPT أو Claude عبر ?q= ؛ ما زاد يُنسخ ويُفتح التطبيق فارغًا.
+  maxUrl: 14000,
+};
+
+/* =====================================================================
+   خطوات الورشة بالترتيب.
+   type: cover | live | divider | video | task | try
+   video: src مسار الملف (نسبي لهذه الصفحة). src: null = لم يجهز بعد، فيظهر بديلًا مباشرًا بنقاط live.
+          start/end (ثوانٍ) لعرض فصل من فيلم طويل. est = المدة التقديرية بالدقائق حتى يجهز الملف.
+   task:  min رقم = مدة ثابتة. بلا min = تُقدَّر من الفيديو الذي قبلها × taskFactor.
+          prompts[].paste = يُلصق في الإعدادات لا في المحادثة (زر نسخ فقط).
+   ===================================================================== */
+const INTERVIEW = `أنت محاوِر مهني. حاورني لتكتب ملفي المهني profile.md. سيقرؤه الذكاء الاصطناعي في كل خطوة قادمة: البحث عن الفرص، وسجل الإنجازات، والسيرة.
+
+طريقة المقابلة:
+- سؤال واحد في كل مرة، ثم انتظر جوابي. عشرة أسئلة على الأكثر، في نحو عشر دقائق.
+- ابدأ بـ«عرّفني بنفسك في ثلاث جمل»، ثم ابنِ على ما أقوله.
+- لا تفترض تخصصي ولا هدفي ولا مدينتي؛ اسأل.
+- إن ذكرت مهارة أو إنجازًا، اسأل مرة واحدة: «ما الدليل؟ وما الرقم؟» ثم انتقل.
+- إن قلت «تجاوز» أو «لا أعرف»، سجّلها وانتقل دون إلحاح.
+- لا تنصح ولا تكتب سيرة أثناء المقابلة.
+- لا تطلب رقم الهوية ولا الجوال ولا البريد ولا كلمة مرور، وإن كتبت شيئًا منها فلا تسجّله.
+
+غطِّ بهذا الترتيب: من أنا (التخصص، والسنة، وموعد التخرج) ← ماذا أريد (وظيفة، أو تدريب تعاوني، أو دراسات عليا، أو مشروع خاص، أو لم أقرر) ← المسمى المستهدف وبديله ← أين (المدن، والقطاع، ونوع الجهة) ← خبراتي ومشاريعي: دوري، والنتيجة، والدليل ← مهاراتي وأدواتي ومستوى إنجليزيتي ← ما أملك من مواد (سيرة، كشف درجات، شهادات، ملفات مشاريع، LinkedIn) ← ما ينقصني ← ما لا أريد نشره.
+
+قبل الكتابة، اقرأ عليّ ملخصًا من خمسة أسطر واسألني: «ما الذي يحتاج تصحيحًا؟» ثم صحّح.
+
+ثم اكتب profile.md كاملًا في كتلة Markdown واحدة لأنسخها، وإن استطعت إنشاء ملفات فأنشئه للتنزيل أيضًا. الأقسام:
+# ملفي المهني
+## ملخص في خمسة أسطر (من أنا، ماذا أريد، ماذا أملك، ما ينقصني، أقوى دليل)
+## من أنا
+## ماذا أريد (المسار الأساسي، والبديل، ومتى أبدأ)
+## أين ولمن (المدن، والقطاع، ونوع الجهة)
+## الخبرات والأدلة (جدول: الإنجاز، دوري، النتيجة أو الرقم، الدليل، المهارة)
+## المهارات والأدوات (جدول: المهارة، المستوى، الدليل)
+## ما أملك من مواد (جدول: المادة، موجودة؟، اسم الملف)
+## ما ينقصني
+## ما لا يُنشر
+## لم يُسأل أو لم أجب
+
+اكتب ما قلته أنا فقط، بلا مبالغة. ما لم أذكره اكتب «غير مذكور»، وما تجاوزته اكتب «تجاوز»، وما لا دليل له اكتب «بلا دليل». لا تضف مهارة أو رقمًا من عندك.`;
+
+const INSTRUCTIONS = `أنت مساعد مهني. اقرأ فقط من المصادر المرفقة، ولا تفترض شيئًا من خارجها.
+
+القواعد:
+- لا تضف مهارة أو إنجازًا أو رقمًا ليس في المصادر.
+- ما لا يمكن فتحه أو التحقق منه يُكتب «غير موثّق».
+- مخرج واحد في كل مرة، بصيغته الطبيعية.
+
+الجمهور: مسؤول توظيف أو نظام فرز آلي.
+
+درجة الفرصة من أحدث إصدار في rubrics/، وتُكتب في الجدول مع مسارها وإصدارها.
+
+لا تنشر: البيانات المعرِّفة (الاسم الكامل، الصورة، الجامعة، المدينة، تاريخ التخرج الدقيق، أسماء الجهات، الروابط الشخصية).
+
+المخرج: Word للسيرة، وExcel للجداول، وPDF للأدلة، وHTML للموقع.
+
+معيار الإنجاز: كل ادعاء له مصدر يُفتح. ولا رقم بلا مصدر.`;
+
+const STEPS = [
+  /* ---------- ١ · الافتتاح ---------- */
+  {id:'cover', type:'cover', section:'الافتتاح'},
+  {id:'opening', type:'live', section:'الافتتاح', min:10, title:'الافتتاح',
+    subtitle:'ورشة تطبيقية لرفع الإنتاجية بالذكاء الاصطناعي لطلاب الجامعات',
+    points:[
+      'تخرج بملف مهني، وجدول فرص، وسيرة، وموقع',
+      'لا هوية ولا جوال ولا كلمة مرور في أي محادثة',
+      'جهّز حساب ChatGPT أو Claude، ومجلدًا لملفاتك',
+    ],
+    question:'بعد ستة أشهر من تخرّجك، أين ترى نفسك؟'},
+  {id:'intro', type:'video', section:'الافتتاح', title:'المقدمة', src:null, est:5,
+    live:[
+      'تعرّف على محمد: الحالة التي نتابعها طوال الورشة',
+      'ماذا يريد، وماذا يملك، وما الذي ينقصه',
+      'وأنت تبني ملفاتك بالخطوات نفسها',
+    ]},
+  {id:'paths', type:'video', section:'الافتتاح', title:'المسارات في عصر الذكاء الاصطناعي',
+    subtitle:'المستخدم، والمطوّر، والمتخصص',
+    src:'../videos/paths_in_ai_final.mp4', est:1,
+    live:[
+      'ثلاث مسارات في عصر الذكاء الاصطناعي: المستخدم، والمطوّر، والمتخصص',
+      'هذه الورشة لمسار المستخدم، وهو إلزامي للجميع',
+    ]},
+  {id:'components', type:'video', section:'الافتتاح', title:'مكوّنات الذكاء الاصطناعي',
+    subtitle:'التطبيق، والنموذج، والوكيل، والأدوات',
+    src:'../videos/out/ai-components-tour/ai-components-tour_v07.mp4', est:12},
+  {id:'interview', type:'task', section:'الافتتاح', n:1, min:12, title:'ملفك المهني',
+    plan:'بالحساب المجاني', d:'الوصف', output:'profile.md',
+    goal:'دع الذكاء الاصطناعي يحاورك سؤالًا سؤالًا، ثم يكتب ملفك المهني profile.md. ستحتاجه في كل خطوة بعده.',
+    prompts:[{label:'أمر المقابلة', text:INTERVIEW}],
+    done:['قرأ عليك ملخصًا وصحّحته','حفظت profile.md على جهازك','لا جوال ولا هوية ولا بريد في الملف'],
+    check:'أجب بـ«تجاوز» عمّا لا تودّ الإجابة عنه. لحفظ الملف: انسخ الكتلة الأخيرة، والصقها في ملف نصي باسم profile.md.'},
+
+  /* ---------- ٢ · الحالة كاملة ---------- */
+  {id:'sec-case', type:'divider', section:'الحالة كاملة', min:1, num:'02',
+    title:'من الإعلان إلى السيرة', subtitle:'شاهد الخطوة على حالة محمد، ثم طبّقها على ملفاتك'},
+
+  {id:'v-setup', type:'video', section:'الحالة كاملة', title:'التهيئة والتعليمات',
+    src:'../videos/out/career-project-setup/career-project-setup_v01.mp4', start:0, end:504.53, est:8,
+    live:['المشروع وعاء، والتعليمات قواعد','الذاكرة حقائق ثابتة، والمحادثة المؤقتة لا تحفظ شيئًا','ارفع ما تحتاجه المهمة فقط']},
+  {id:'setup', type:'task', section:'الحالة كاملة', n:2, title:'مشروعك المهني', d:'الوصف',
+    goal:'أنشئ مشروعًا باسم «المسار المهني»، والصق فيه التعليمات، وارفع إليه profile.md.',
+    prompts:[{label:'تعليمات المشروع', paste:true, text:INSTRUCTIONS}],
+    done:['المشروع موجود باسم «المسار المهني»','التعليمات ملصقة في إعدادات المشروع','profile.md مرفوع إلى ملفات المشروع'],
+    check:'لا تضع سيرتك كاملة في التعليمات: التعليمات قواعد، والملفات أدلة.'},
+
+  {id:'sources', type:'task', section:'الحالة كاملة', n:3, min:8, title:'المصادر', d:'التحقّق', sub:'تمرين حي',
+    goal:'ارفع موادك إلى المشروع، واطلب جردها، واكتب ما ينقص.',
+    prompts:[{label:'الجرد', text:'هذه ملفاتي في المشروع. اقرأها واجردها في جدول: الملف، ونوعه، وماذا يثبت، وصيغته. ثم اكتب ما ينقص مقارنةً بما في profile.md. لا تضف شيئًا من خارج الملفات، واكتب «لا توجد سيرة قديمة» إن لم تجد سيرة سابقة.'}],
+    done:['كل ملف في الجرد يُفتح','قائمة بما ينقص','لا هوية ولا جوال ولا صورة في الملفات المرفوعة'],
+    check:'احذف الجوال والهوية وأسماء زملائك من الملفات قبل رفعها، وارفع ما تحتاجه المهمة فقط.'},
+
+  {id:'v-connectors', type:'video', section:'الحالة كاملة', title:'الموصّلات',
+    src:'../videos/out/career-project-setup/career-project-setup_v01.mp4', start:504.53, end:726.27, est:4,
+    live:['Indeed: صلاحيات ← بحث ← حفظ','LinkedIn وصفحات الشركات: اعرض قبل الحفظ','الموصّل صلاحية، لا معرفة']},
+  {id:'connectors', type:'task', section:'الحالة كاملة', n:4, title:'الموصّلات', d:'المسؤولية',
+    goal:'صِل Indeed بمشروعك، وابحث عن إعلانات تناسب ملفك، واحفظ ما يناسب. ثم جرّب بابين آخرين.',
+    prompts:[
+      {label:'Indeed', text:'استخدم موصّل Indeed. ابحث عن إعلانات تناسب المسار الأساسي والمدن في `career/profile.md`. اعرض لي ما وجدته قبل الحفظ، ثم احفظ كل إعلان أوافق عليه في `career/documents/postings/`، ملف Markdown لكل إعلان: المسمى، والجهة، والرابط، وتاريخ النشر.'},
+      {label:'LinkedIn (اختياري)', text:'افتح LinkedIn في المتصفح، وابحث عن وظائف تناسب المسار الأساسي والمدن في `career/profile.md`. اعرض لي النتائج مع الروابط، ولا تسجّل الدخول بدلًا مني.'},
+      {label:'Google ← صفحات الشركات (اختياري)', text:'ابحث في Google عن وظائف تناسب المسار الأساسي والمدن في `career/profile.md` على صفحات الشركات الرسمية، واعرض لي الروابط.'},
+    ],
+    done:['منحت الموصّل الصلاحية بنفسك','إعلانان على الأقل محفوظان برابطيهما','فتحت كل رابط بنفسك'],
+    check:'نفس القاعدة في كل باب: اعرض قبل الحفظ، ولا تسجّل الدخول بدلًا منك.'},
+
+  {id:'v-opps', type:'video', section:'الحالة كاملة', title:'الروبرك: معيار يزن الفرص', src:null, est:6,
+    live:['إعلان واحد = ملف واحد، والجدول هو الفهرس','بماذا نزن؟ المعيار من ملفك، لا من رأي','أوزان مجموعها ١٠٠، ومجلد لكل مسار، والإصدار v1']},
+  {id:'rubric', type:'task', section:'الحالة كاملة', n:5, title:'الروبرك', d:'الوصف',
+    goal:'أنشئ روبرك يزن الفرص بمعايير من ملفك، قبل أي بحث.',
+    prompts:[{label:'أنشئ الروبرك', text:'اقرأ `career/profile.md`.\nأنشئ في `career/rubrics/` مجلدًا باسم مساري الأساسي، وفيه `v1.md` بمعايير موزونة من ١٠٠.\nخذ المعايير والأوزان من ملفي، ولا تعدّل الملف بعد إنشائه.'}],
+    done:['أوزان الروبرك مجموعها ١٠٠','كل معيار مأخوذ من profile.md','الملف باسم v1 في مجلد المسار'],
+    check:'الروبرك أولًا، ثم البحث يستخدمه.'},
+
+  {id:'v-search', type:'video', section:'الحالة كاملة', title:'البحث والتسجيل', src:null, est:6,
+    live:['ابحث ← تحقّق ← حدّث أو أضف','نفس الرابط ← تحديث، ورابط جديد ← إضافة','الدرجة عند أول ظهور']},
+  {id:'opps', type:'task', section:'الحالة كاملة', n:6, title:'ابحث وسجّل', d:'التحقّق',
+    goal:'ابحث عن إعلانات، واحفظ كل إعلان في ملف، وسجّله في جدول الفرص بدرجته.',
+    prompts:[{label:'ابحث وسجّل', text:'اقرأ `career/profile.md` وأحدث إصدار في `career/rubrics/`.\nابحث في Indeed عن وظائف تناسب ملفي.\nلكل إعلان: إن كان رابطه موجودًا في `career/documents/postings/` فحدّث ملفه، وإن كان جديدًا فأنشئ في المجلد نفسه ملف `.md` باسم الجهة والمسمى، فيه: المسمى، والجهة، والرابط، وتاريخ النشر.\nأضف صفًا في `career/opportunities.xlsx` لكل إعلان جديد، بالأعمدة: الجهة، والمسمى، والمدينة، والرابط، والنشر، وأول ظهور، والدرجة، والروبرك، والحالة، وآخر متابعة. وضع الدرجة من ١٠٠ حسب الروبرك، وأخبرني بالجديد فقط.'}],
+    done:['لكل إعلان ملف واحد، وصف واحد في الجدول','لكل صف درجة وإصدار الروبرك','أعدت التشغيل: لم يتكرر إعلان'],
+    check:'الملف يحفظ الحقائق، والجدول يحفظ الحالة، والروبرك يحفظ المعيار. والوكيل لا يحكم بأن الإعلان مغلق؛ افتحه بنفسك.'},
+
+  {id:'select', type:'task', section:'الحالة كاملة', n:7, min:5, title:'رتّب وراجع', d:'التفويض',
+    goal:'رتّب الجديد بالدرجة، وافتح الأعلى بنفسك، وقرّر لكل إعلان.',
+    prompts:[{label:'رتّب وراجع', text:'رتّب الإعلانات الجديدة في `career/opportunities.xlsx` بالدرجة، واعرضها لي على الشاشة: لكل إعلان سبب واحد للتقديم، ومهارة ناقصة. لا تخترع رابطًا أو متطلبًا.\nثم انتظر قراري لكل إعلان: مرشّح، أو تجاهل، أو قدّم، واكتبه في عمود الحالة.'}],
+    done:['فتحت الإعلانات الأعلى درجةً بنفسك','لكل إعلان حالة كتبتها أنت'],
+    check:'نختار بالتوافق، لا بالحماس. والقرار لك، لا للوكيل.'},
+
+  {id:'v-auto', type:'video', section:'الحالة كاملة', title:'الأتمتة', src:null, est:5,
+    live:['مهمة كل أحد: بحث ← تحديث أو إضافة ← درجة ← ملخص','من الأحد يعمل وحده، وأنت تراجع','الوكيل يقترح، وأنت تعتمد']},
+  {id:'auto', type:'task', section:'الحالة كاملة', n:8, title:'مهمة أسبوعية', d:'التفويض', plan:'يتطلب اشتراكًا',
+    goal:'أنشئ مهمة مجدولة تبحث كل أحد عن فرص جديدة، وترسل إليك الجديد مرتبًا بالدرجة.',
+    prompts:[{label:'المهمة المجدولة', text:'أنشئ مهمة مجدولة كل يوم أحد الساعة ٩ صباحًا بتوقيت الرياض. في كل تشغيل:\nاقرأ `career/profile.md` وأحدث إصدار في `career/rubrics/`، ثم ابحث في Indeed عن إعلانات تناسب المسار الأساسي والمدن في ملفي.\nلكل إعلان: إن كان رابطه موجودًا في `career/documents/postings/` فحدّث ملفه، وإن كان جديدًا فأنشئ في المجلد نفسه ملف `.md` باسم الجهة والمسمى، فيه: المسمى، والجهة، والرابط، وتاريخ النشر.\nفي `career/opportunities.xlsx`: أضف صفًا لكل إعلان جديد بالأعمدة الموجودة، وضع الدرجة من ١٠٠ حسب الروبرك. وللإعلان الموجود حدّث «آخر متابعة» فقط، ولا تغيّر درجته ولا حالته، ولا تحكم بأنه مغلق.\nأرسل لي الجديد فقط، مرتبًا بالدرجة. لا تقدّم، ولا تسجّل الدخول بدلًا مني.'}],
+    done:['المهمة تظهر في قائمة المهام المجدولة','المخرج ملخص بالجديد، والتقديم قرارك'],
+    check:'كل أتمتة تحتاج إلى مراجعة بشرية قبل أي إرسال. بلا اشتراك؟ تابع العرض المباشر.'},
+
+  {id:'v-achieve', type:'video', section:'الحالة كاملة', title:'جدول الإنجازات', src:null, est:6,
+    live:['استخرج الإنجازات من الملفات','لكل إنجاز دليل يُفتح','افتح ثلاثة أدلة وتحقق منها']},
+  {id:'achieve', type:'task', section:'الحالة كاملة', n:9, title:'جدول الإنجازات', d:'التحقّق',
+    goal:'استخرج من ملفاتك جدول إنجازات، لكل إنجاز دليله.',
+    prompts:[{label:'الإنجازات', text:'بصفتك مستشار توظيف دقيقًا، استخرج من ملفات هذا المشروع كل مقرر ومشروع ونشاط وشهادة، واكتب لكل منها إنجازًا في جدول: الإنجاز، والمهارة، والرقم، والدليل، والحالة. ضع في عمود الدليل اسم الملف أو رابطًا عامًا، واكتب «غير موثّق» إن لم تجد دليلًا يُفتح. رتّب الجدول حسب المهارات التي يطلبها أعلى إعلان درجةً في `career/opportunities.xlsx`. وضع في آخره ما لا يخدم الدور المستهدف. لا تضف ما ليس في الملفات، واكتب «غير مذكور» عند غياب الرقم. اكتب الجدول في `career/documents/achievements/index.md`، وضع الروابط العامة في `career/documents/achievements/links.md`.'}],
+    done:['لكل إنجاز دليل يُفتح، أو مكتوب «غير موثّق»','فتحت ثلاثة أدلة وتأكدت أنها تطابق','لا رقم بلا مصدر'],
+    check:'كتب التطبيق «قاد فريقًا من 20» وقد قدت أربعة؟ صحّح العدد، وأبرز ما حققه الفريق.'},
+
+  {id:'v-spec', type:'video', section:'الحالة كاملة', title:'مواصفات السيرة', src:null, est:4,
+    live:['ستة شروط نكتبها قبل أن نبني','من ادعاء إلى دليل: ما صنعت، وبماذا، ورقم يُفتح','ما لا يُفتح لا يُكتب']},
+  {id:'spec', type:'task', section:'الحالة كاملة', n:10, title:'مواصفات السيرة', d:'الوصف',
+    goal:'اكتب شروط السيرة الجيدة قبل أن تُكتب السيرة.',
+    prompts:[{label:'قائمة التحقق', text:'اكتب لي قائمة تحقق للسيرة الجيدة للمسار الأساسي في `career/profile.md` ولأعلى إعلان درجةً في `career/opportunities.xlsx`، بستة شروط: صفحة واحدة، وترتيب زمني عكسي، وكلمات الإعلان، وأرقام لها دليل في جدول الإنجازات، وبلا جداول أو صور، ونص تقرؤه أنظمة الفرز الآلي (ATS). لا تكتب السيرة بعد.'}],
+    done:['كل بند يُفحص بـ«نعم» أو «لا»','البنود مأخوذة من الإعلان الأعلى','لم تُكتب السيرة بعد'],
+    check:'ما لا تكتبه في أمرك، يخمّنه التطبيق.'},
+
+  {id:'v-cv', type:'video', section:'الحالة كاملة', title:'بناء السيرة', src:null, est:8,
+    live:['سيرة لأعلى إعلان درجةً','قائمة ATS في الأمر، والفحص قبل التسليم','نمسح الشرطات الطويلة']},
+  {id:'cv', type:'task', section:'الحالة كاملة', n:11, title:'بناء السيرة', d:'التفويض',
+    goal:'ابنِ سيرتك لأعلى إعلان درجةً من جدول إنجازاتك، وافحصها قبل التسليم.',
+    prompts:[
+      {label:'أولًا: ابنِ السيرة', text:'اقرأ `career/profile.md`، والإنجازات في `career/documents/achievements/`، وأعلى إعلان درجةً في `career/opportunities.xlsx`.\nأنشئ `career/cv/cv.docx` بصيغة تقرأها أنظمة الفرز (ATS):\n١. صفحة واحدة، وخط واحد، وهوامش عادية.\n٢. بلا جداول أو صور أو مربعات نص أو رؤوس وتذييلات.\n٣. عناوين قياسية: الملخص، والتعليم، والمشاريع، والشهادات، والمهارات، واللغات.\n٤. الأحدث أولًا في كل قسم.\n٥. المسمى بألفاظ الإعلان كما وردت، والمهارات التي لها دليل فقط، بلا حشو.\n٦. كل رقم له دليل، ونص عادي يُحدَّد ويُنسخ.\nاكتب [الجوال] و[البريد] مكان بياناتي.\nثم افحص السيرة على هذه القائمة، وأصلح ما يلزم، ولا تسلّمها قبل أن تنجح.'},
+      {label:'ثانيًا: امسح الشرطات', text:'افتح `career/cv/cv.docx`، واستبدل كل شرطة طويلة (—) أو متوسطة (–) بفاصلة (،) أو نقطة (.)، بحسب المعنى.\nلا تغيّر كلمة أخرى، ولا تحذف رقمًا أو دليلًا. اعرض لي المواضع التي غيّرتها.'},
+    ],
+    done:['صفحة واحدة بصيغة Word','كل رقم في السيرة موجود في جدول الإنجازات','لا شرطة طويلة، و[الجوال] و[البريد] كما هما'],
+    check:'المعيار من ملفك، لا من ذوقك. وضع بياناتك بنفسك في النسخة النهائية، خارج المحادثة.'},
+
+  {id:'v-skill', type:'video', section:'الحالة كاملة', title:'المهارة', src:null, est:6,
+    live:['SKILL.md: طريقة عمل تُعاد، لا مخرج','الاسم، والوصف، والخطوات، والمخرج','cv-builder: نكتبها بعد أن تنجح السيرة']},
+  {id:'skill', type:'task', section:'الحالة كاملة', n:12, title:'مهارة السيرة', d:'المسؤولية',
+    goal:'حوّل ما فعلته إلى مهارة cv-builder، ثم جرّبها على إعلان ثانٍ.',
+    prompts:[
+      {label:'أولًا: أنشئ المهارة', text:'أنشئ مهارة مما فعلناه الآن، باسم cv-builder.\nهدفها: إنشاء سيرة كل إعلان جديد أسرع وأجود.\nاجعلها عامة: بلا أسماء جهات، ولا أرقام هذه السيرة. واجعل الفحص آخر خطوة فيها.'},
+      {label:'ثانيًا: جرّبها على إعلان ثانٍ', text:'استخدم مهارة cv-builder على الإعلان الثاني درجةً في `career/opportunities.xlsx`.\nاعرض لي السيرة وتقرير الفحص، ولا تقدّم بدلًا مني.'},
+    ],
+    done:['قرأت SKILL.md قبل حفظه','المهارة عامة: بلا أسماء ولا أرقام','سيرة الإعلان الثاني نجحت في الفحص، ولم يقدّم أحد بدلًا منك'],
+    check:'لا تثبّت مهارة من مصدر مجهول قبل قراءتها. ولا تطلب جهة جادة رسومًا للتوظيف، ولا بياناتك البنكية قبل توقيع العقد.'},
+
+  /* ---------- ٣ · الموقع ---------- */
+  {id:'sec-web', type:'divider', section:'حضورك على الإنترنت', min:1, num:'03',
+    title:'حضورك المهني على الإنترنت', subtitle:'موقع شخصي تفهمه النماذج اللغوية ومحركات البحث'},
+  {id:'try-link', type:'try', section:'حضورك على الإنترنت', min:2,
+    text:'اكتب هذا في شريط العنوان، ثم اضغط Enter:\n<code>chatgpt.com/?q=RICE</code>\nماذا حدث؟',
+    hint:'جرّب أيضًا claude.ai/new?q=RICE'},
+  {id:'v-web', type:'video', section:'حضورك على الإنترنت', title:'الموقع', src:null, est:12,
+    live:['PRD ← بناء ← نشر ← /llms.txt','زر «اسأل عنّي» يرسل السؤال إلى chatgpt.com أو claude.ai','ما يُنشر يُقرأ، وما يُقرأ يُقتبس']},
+  {id:'web', type:'task', section:'حضورك على الإنترنت', n:13, title:'موقعك', d:'التحقّق', plan:'مجاني + عرض مباشر',
+    goal:'خطّط لموقعك، وابنِه، وانشره، ثم اسأل زرّه عنك.',
+    prompts:[
+      {label:'أولًا: PRD', text:'بصفتك مدير منتج، اسألني سؤالًا واحدًا في كل مرة عن: لمن الموقع؟ وماذا يرى الزائر؟ وما صفحاته وملفاته؟ وما الذي لا يُنشر؟ وما لغته؟ ومتى نعدّه ناجحًا؟ ثم اكتب prd.md من صفحة واحدة، فيها قسم «خارج النطاق» وقسم «أفكار مؤجلة».'},
+      {label:'ثانيًا: البناء', text:'بصفتك مطوّر ويب، اعرض خطتك وانتظر موافقتي، ثم ابنِ في مجلد site موقعًا ثابتًا وفق prd.md: صفحة عربية وإنجليزية باتجاه RTL، وملفات llms.txt وcv.md وrobots.txt وsitemap.xml، وبيانات JSON-LD، وزر «اسأل عنّي» يرسل السؤال إلى chatgpt.com أو claude.ai وينسخه.'},
+      {label:'ثالثًا: النشر', text:'انشر مجلد site على Cloudflare Pages، وأعطني الرابط، ثم افتح /llms.txt وتأكد من ظهوره. سجّل في verification.md: الرابط، والتاريخ، وما فتحته، والنتيجة.'},
+    ],
+    done:['رابط يعمل على pages.dev','‎/llms.txt يظهر','زر «اسأل عنّي» يجيب بحقائق من موقعك'],
+    check:'ما تنشره متاح للجميع وللنماذج أيضًا؛ راجع كل سطر قبل النشر.'},
+
+  /* ---------- ٤ · الختام ---------- */
+  {id:'notebook', type:'live', section:'الختام', min:8, title:'Gemini Notebooks', badge:'عرض مباشر',
+    subtitle:'إجابات من مصادرك وحدها، مع إحالة لكل معلومة',
+    points:[
+      'نرفع: profile.md، وجدول الإنجازات، والإعلان المختار',
+      'نسأل: «ما أقوى ثلاثة أدلة لي لهذا الإعلان؟» ونفتح الإحالات',
+      'ملخص صوتي للاستعداد للمقابلة',
+    ]},
+  {id:'v-closing', type:'video', section:'الختام', title:'الختام', subtitle:'الحقيبة كاملة، والخطوة الأولى', src:null, est:2,
+    live:[
+      'التفويض: فوّض الصياغة والبحث، واحتفظ بالقرار',
+      'الوصف: سياقك أنت يصنع الفرق',
+      'التحقق: افتح كل رقم ورابط وإنجاز',
+      'المسؤولية: صدق، وحماية للبيانات',
+    ]},
+  {id:'progress', type:'task', section:'الختام', n:14, min:5, title:'الحقيبة', d:'المسؤولية',
+    goal:'اكتب سجل ما أنجزته من شجرة المشروع، واختر خطوتك الأولى.',
+    prompts:[{label:'سجل الإنجاز', text:'أنشئ progress.md في جذر المشروع: جدول المراحل، وحالة كل مرحلة، ومخرجها، ورابطها. املأه من شجرة المشروع، ولا تكتب «منجزة» لملف غير موجود.'}],
+    done:['كل مرحلة «منجزة» لها ملف يُفتح','رابط موقعك في الجدول','خطوة أولى لهذا الأسبوع'],
+    check:'أكمل في البيت: فجوة المهارات وخطة التعلّم في upskill/.'},
+];
+
+/* =====================================================================
+   الأدوات
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const mmss = sec => { const s = Math.round(Math.abs(sec)); return pad(Math.floor(s/60)) + ':' + pad(s%60); };
+const hm = min => { const m = Math.round(min); const h = Math.floor(m/60); return h ? `${h} س ${m%60} د` : `${m} د`; };
+const hhmm = min => { const m = Math.round(min); return pad(Math.floor(m/60)) + ':' + pad(m%60); };
+function minWord(n){
+  n = Math.round(n);
+  if (n === 1) return 'دقيقة';
+  if (n === 2) return 'دقيقتان';
+  if (n >= 3 && n <= 10) return n + ' دقائق';
+  return n + ' دقيقة';
+}
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('sw-workshop:' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('sw-workshop:' + k, JSON.stringify(v)); } catch(e){} },
+};
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2600); }
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
+    ta.remove(); return ok;
+  }
+}
+// حيلة «اسأل الذكاء الاصطناعي»: رابط يحمل الأمر إلى التطبيق، مع نسخه احتياطًا
+async function openAI(app, text){
+  const base = app === 'chatgpt' ? 'https://chatgpt.com/' : 'https://claude.ai/new';
+  const url = base + '?q=' + encodeURIComponent(text);
+  await copy(text);
+  if (url.length <= CONFIG.maxUrl){ window.open(url, '_blank', 'noopener'); toast('فُتح الأمر في ' + (app === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' ونُسخ أيضًا'); }
+  else { window.open(base, '_blank', 'noopener'); toast('الأمر طويل: نسخناه، فالصقه هناك (Ctrl+V)'); }
+}
+function studentLink(id){
+  let base = CONFIG.studentUrl;
+  if (!base && /^https?:/.test(location.protocol)) base = location.href;
+  if (!base) return '';
+  return base.split('#')[0] + '#student' + (id ? '/' + id : '');
+}
+
+/* =====================================================================
+   المدد: الفيديو من ملفه، والتطبيق من الفيديو الذي قبله
+   ===================================================================== */
+const dur = {};          // id -> ثوانٍ
+const missing = new Set();
+function videoMin(s){ return dur[s.id] != null ? dur[s.id] / 60 : (s.est || 5); }
+function stepMin(i){
+  const s = STEPS[i];
+  if (s.type === 'cover') return 0;
+  if (s.type === 'video') return videoMin(s);
+  if (s.type === 'task'){
+    if (typeof s.min === 'number') return s.min;
+    const p = STEPS[i-1];
+    const base = p && p.type === 'video' ? videoMin(p) : 5;
+    return Math.max(CONFIG.minTask, Math.ceil(base * CONFIG.taskFactor));
+  }
+  return s.min || 1;
+}
+function estimated(i){
+  const s = STEPS[i];
+  if (s.type === 'video') return dur[s.id] == null;
+  if (s.type === 'task' && typeof s.min !== 'number') return true;
+  return false;
+}
+function plannedAt(i){ let m = 0; for (let k = 0; k < i; k++) m += stepMin(k); return m; }
+function plannedTotal(){ return plannedAt(STEPS.length); }
+function probeVideos(){
+  STEPS.filter(s => s.type === 'video' && s.src).forEach(s => {
+    const v = document.createElement('video');
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => {
+      const end = s.end != null ? s.end : v.duration;
+      dur[s.id] = Math.max(0, end - (s.start || 0));
+      v.onloadedmetadata = v.onerror = null;   // تفريغ العنصر يطلق error؛ لا نريده
+      v.removeAttribute('src'); v.load();
+      syncTimerTotals();
+      if (view === 'presenter'){
+        updateBar(); renderAgenda();
+        if (STEPS[cur].type !== 'video') render();
+        else if (STEPS[cur].id === s.id && $('#vdur')) $('#vdur').textContent = mmss(dur[s.id]);
+      }
+    };
+    v.onerror = () => { missing.add(s.id); if (view === 'presenter'){ updateBar(); renderAgenda(); if (STEPS[cur].id === s.id) render(); } };
+    v.src = s.src;
+  });
+}
+const hasVideo = s => s.type === 'video' && s.src && !missing.has(s.id);
+
+/* =====================================================================
+   المؤقتات: لكل مهمة مؤقتها، ويستمر إن انتقلت
+   ===================================================================== */
+const timers = {};
+function timerFor(i){
+  const s = STEPS[i];
+  if (!timers[s.id]){ const t = stepMin(i) * 60; timers[s.id] = {total:t, left:t, running:false, t0:0, touched:false}; }
+  return timers[s.id];
+}
+function syncTimerTotals(){
+  STEPS.forEach((s, i) => { const t = timers[s.id]; if (t && !t.touched){ t.total = t.left = stepMin(i) * 60; } });
+}
+const tLeft = t => t.running ? t.left - (performance.now() - t.t0) / 1000 : t.left;
+function tToggle(t){ t.touched = true; if (t.running){ t.left = tLeft(t); t.running = false; } else { t.t0 = performance.now(); t.running = true; } }
+function tAdd(t, sec){ t.touched = true; if (t.running){ t.left = tLeft(t) + sec; t.t0 = performance.now(); } else t.left += sec; }
+function tReset(t, i){ t.total = stepMin(i) * 60; t.left = t.total; t.running = false; t.touched = false; }
+
+/* =====================================================================
+   عرض المدرّب
+   ===================================================================== */
+let view = 'presenter';
+let cur = Math.min(Math.max(0, store.get('step', 0)), STEPS.length - 1);
+let sessionStart = store.get('start', null);
+const vpos = {};        // آخر موضع لكل فيديو
+
+const chromeLight = '<img class="logo" src="assets/logo.svg" alt=""><img class="band" src="assets/band.svg" alt="">';
+const chromeDark  = '<img class="logo" src="assets/logo-on-dark.svg" alt=""><img class="band" src="assets/band.svg" alt="">';
+
+function badgesHTML(s, i, onDark){
+  const out = [];
+  if (s.type === 'task'){
+    out.push(`<span class="b b-n">المهمة ${s.n}</span>`);
+    out.push(`<span class="b">${estimated(i) ? '≈ ' : ''}${minWord(stepMin(i))}</span>`);
+    if (s.plan) out.push(`<span class="b b-p">${esc(s.plan)}</span>`);
+    if (s.sub) out.push(`<span class="b b-sub">${esc(s.sub)}</span>`);
+    if (s.d) out.push(`<span class="b">${esc(s.d)}</span>`);
+  }
+  return out.join('');
+}
+
+function viewCover(){
+  return `<img class="cover-logo" src="assets/logo-on-dark.svg" alt="">
+    <h1 class="cover-title">من طالب إلى موظف</h1>
+    <p class="cover-sub">ورشة تطبيقية لرفع الإنتاجية بالذكاء الاصطناعي لطلاب الجامعات</p>
+    <p class="cover-meta">الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)</p>
+    <img class="cover-band" src="assets/band-cover.svg" alt="">`;
+}
+function viewLive(s, i, fallback){
+  // ما يخص المدرّب (المدة، وغياب الفيديو) في الشريط والجدول، لا على الشريحة
+  const badges = [`<span class="b b-n">${esc(s.badge || 'مباشر')}</span>`];
+  const pts = fallback ? (s.live || []) : (s.points || []);
+  return chromeDark + `<div class="live">
+    <div class="badges">${badges.join('')}</div>
+    <h1 class="live-title">${esc(s.title)}</h1>
+    ${s.subtitle ? `<p class="live-sub">${esc(s.subtitle)}</p>` : ''}
+    ${pts.length ? `<ul class="points">${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    ${s.question ? `<div class="q"><b>سؤال:</b> ${esc(s.question)}</div>` : ''}
+  </div>`;
+}
+function viewDivider(s){
+  return chromeDark + `<div class="div-num">${esc(s.num || '')}</div>
+    <h1 class="div-title">${esc(s.title)}</h1>
+    <p class="div-sub">${esc(s.subtitle || '')}</p>`;
+}
+function viewTry(s){
+  // النص قد يحتوي <code> مقصودًا؛ نهرب كل شيء ثم نعيد الوسم
+  const txt = esc(s.text).replace(/&lt;code&gt;/g, '<code>').replace(/&lt;\/code&gt;/g, '</code>');
+  return chromeLight + `<div class="try-label">جرّب الآن</div>
+    <p class="try-q">${txt}</p>
+    ${s.hint ? `<p class="try-hint">${esc(s.hint)}</p>` : ''}`;
+}
+function nextTitle(i){
+  const n = STEPS[i+1]; if (!n) return '';
+  return n.type === 'task' ? `المهمة ${n.n} · ${n.title}` : (n.title || '');
+}
+function viewVideo(s, i){
+  const play = '<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg>';
+  return `<video id="vid" src="${esc(s.src)}" controls preload="auto" playsinline></video>
+    <div class="v-over" id="vover">
+      <img class="logo" src="assets/logo-on-dark.svg" alt="">
+      <div class="badges"><span class="b b-n">فيديو</span><span class="b b-ghost" id="vdur">${dur[s.id] != null ? mmss(dur[s.id]) : minWord(stepMin(i))}</span></div>
+      <h1 class="v-title">${esc(s.title)}</h1>
+      ${s.subtitle ? `<p class="v-sub">${esc(s.subtitle)}</p>` : ''}
+      <div class="v-next" id="vnext" hidden>انتهى الفيديو · التالي: <b>${esc(nextTitle(i))}</b></div>
+      <button class="v-play" id="vplay" aria-label="تشغيل">${play}</button>
+      <img class="band" src="assets/band.svg" alt="">
+    </div>`;
+}
+function viewTask(s, i){
+  // الشريحة نظيفة: ما يفعله الطالب ومتى ينتهي. الأوامر والتنبيهات في صفحة الطلاب
+  const link = studentLink(s.id);
+  const warn = s.plan && /اشتراك|مباشر/.test(s.plan) ? `<span class="b b-p">${esc(s.plan)}</span>` : '';
+  return chromeLight + `<div class="t-badges"><span class="b b-n">المهمة ${s.n}</span><span class="b">${minWord(stepMin(i))}</span>${warn}</div>
+    <h1 class="t-title">${esc(s.title)}</h1>
+    <p class="t-goal">${esc(s.goal)}</p>
+    <div class="t-done"><div class="t-l">تكتمل المهمة حين</div>
+      <ul>${s.done.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
+    <aside class="t-side" id="tm">
+      <div class="tm-label" id="tlabel">الوقت</div>
+      <div class="tm-digits" id="tdig">00:00</div>
+      <div class="tm-ctl"><button data-t="toggle" id="tgo">ابدأ</button><button data-t="add" title="+1 دقيقة">+1</button><button data-t="reset" title="إعادة">↺</button></div>
+      <hr>
+      ${link ? `<div class="qr-code" id="qr"></div><div class="qr-cap">امسح الرمز، أو افتح الرابط في المحادثة<br>لتجد الأمر جاهزًا</div>`
+             : `<div class="qr-code"><div class="qr-miss">ضع رابط صفحة الطلاب في CONFIG.studentUrl</div></div>`}
+    </aside>`;
+}
+
+let stage, vp;
+function render(){
+  const old = $('#vid'); if (old){ vpos[STEPS[cur].id] = old.currentTime; old.pause(); }
+  const s = STEPS[cur];
+  let html, theme = '';
+  switch (s.type){
+    case 'cover':   html = viewCover(); theme = 'dark'; break;
+    case 'live':    html = viewLive(s, cur, false); theme = 'dark'; break;
+    case 'divider': html = viewDivider(s); theme = 'dark'; break;
+    case 'try':     html = viewTry(s); break;
+    case 'task':    html = viewTask(s, cur); break;
+    case 'video':
+      if (hasVideo(s)){ html = viewVideo(s, cur); theme = 'video'; }
+      else { html = viewLive(s, cur, true); theme = 'dark'; }
+      break;
+  }
+  stage.className = 'stage ' + theme;
+  stage.innerHTML = html;
+  bindStep(s);
+  updateBar(); renderAgenda();
+  store.set('step', cur);
+}
+function bindStep(s){
+  if (s.type === 'video' && hasVideo(s)){
+    const v = $('#vid'), over = $('#vover');
+    v.addEventListener('loadedmetadata', () => { const p = vpos[s.id] ?? s.start ?? 0; if (p) v.currentTime = p; });
+    v.addEventListener('play', () => { over.hidden = true; });
+    v.addEventListener('timeupdate', () => { vpos[s.id] = v.currentTime; if (s.end != null && v.currentTime >= s.end){ v.pause(); ended(); } });
+    v.addEventListener('ended', ended);
+    v.addEventListener('error', () => { missing.add(s.id); render(); });
+    $('#vplay').onclick = () => { if ($('#vnext').hidden === false){ vpos[s.id] = s.start || 0; v.currentTime = s.start || 0; } v.play(); };
+    function ended(){ over.hidden = false; $('#vnext').hidden = false; }
+    if ((vpos[s.id] || 0) > (s.start || 0) + 1) over.hidden = true;
+  }
+  if (s.type === 'task'){
+    const t = timerFor(cur);
+    stage.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+      const a = b.dataset.t;
+      if (a === 'toggle') tToggle(t); else if (a === 'add') tAdd(t, 60); else tReset(t, cur);
+      tick();
+    });
+    const link = studentLink(s.id), el = $('#qr');
+    if (link && el && window.QRCode){
+      new QRCode(el, {text:link, width:148, height:148, colorDark:'#112545', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
+    } else if (link && el){ el.innerHTML = '<div class="qr-miss">رمز QR يحتاج اتصالًا بالإنترنت</div>'; }
+    tick();
+  }
+}
+
+function go(i){
+  i = Math.max(0, Math.min(STEPS.length - 1, i));
+  if (i === cur) return;
+  // الساعة تبدأ مع أول انتقال للأمام، محسوبةً من موضع البدء في الخطة
+  if (sessionStart == null && i > cur){ sessionStart = Date.now() - plannedAt(i) * 60000; store.set('start', sessionStart); }
+  cur = i; render();
+}
+
+/* الشريط السفلي */
+function stepName(s){
+  if (s.type === 'cover') return 'الغلاف';
+  if (s.type === 'task') return `المهمة ${s.n} · ${s.title}`;
+  if (s.type === 'try') return 'جرّب الآن';
+  return s.title;
+}
+function updateBar(){
+  const s = STEPS[cur];
+  const vMiss = s.type === 'video' && !hasVideo(s);
+  $('#bstep').textContent = `${cur + 1} / ${STEPS.length} · ${s.section} · ${stepName(s)}${vMiss ? ' · بلا فيديو بعد' : ''} · ${estimated(cur) ? '≈' : ''}${Math.round(stepMin(cur))} د`;
+  $('#blink').hidden = s.type !== 'task' || !studentLink(s.id);
+  tick();
+}
+function tick(){
+  // الساعة العامة
+  const c = $('#bclock');
+  if (c){
+    if (sessionStart == null) c.innerHTML = `لم تبدأ · المدة المخططة ${hm(plannedTotal())}`;
+    else {
+      const el = (Date.now() - sessionStart) / 60000, plan = plannedAt(cur), d = Math.round(el - plan);
+      const tag = d > 1 ? `<span class="late">متأخر ${d} د</span>` : d < -1 ? `<span class="early">متقدم ${-d} د</span>` : '<span class="early">في الموعد</span>';
+      c.innerHTML = `منذ البدء ${hhmm(el)} · المخطط ${hhmm(plan)} · ${tag}`;
+    }
+  }
+  // مؤقت المهمة الحالية
+  const s = STEPS[cur];
+  if (view === 'presenter' && s.type === 'task' && $('#tdig')){
+    const t = timerFor(cur), left = tLeft(t), over = left < 0;
+    $('#tdig').textContent = (over ? '+' : '') + mmss(left);
+    $('#tm').classList.toggle('over', over);
+    $('#tlabel').textContent = over ? 'انتهى الوقت' : t.running ? 'الوقت المتبقي' : 'الوقت';
+    $('#tgo').textContent = t.running ? 'إيقاف' : (t.left < t.total ? 'تابع' : 'ابدأ');
+  }
+  // مؤقت يعمل في خطوة أخرى
+  const m = $('#bmini');
+  if (m){
+    const other = STEPS.map((x, i) => [x, i]).find(([x, i]) => i !== cur && timers[x.id] && timers[x.id].running);
+    if (other){ const t = timers[other[0].id], l = tLeft(t); m.textContent = `⏱ المهمة ${other[0].n}: ${l < 0 ? '+' : ''}${mmss(l)}`; m.hidden = false; }
+    else m.hidden = true;
+  }
+}
+
+/* جدول الورشة */
+function renderAgenda(){
+  const box = $('#agenda'); if (!box || box.hidden) return;
+  const typeName = s => ({cover:'غلاف', live:'مباشر', divider:'فاصل', video:'فيديو', task:'مهمة', try:'جرّب'})[s.type];
+  let html = '', sec = '';
+  STEPS.forEach((s, i) => {
+    if (s.section !== sec){ sec = s.section; html += `<div class="ag-sec">${esc(sec)}</div>`; }
+    const vMiss = s.type === 'video' && !hasVideo(s);
+    const cls = s.type === 'task' ? 't-task' : (s.type === 'live' || vMiss) ? 't-live' : '';
+    html += `<button class="ag-row ${i === cur ? 'cur' : ''}" data-go="${i}">
+      <span class="ag-at">+${hhmm(plannedAt(i))}</span>
+      <span class="ag-type ${cls}">${typeName(s)}</span>
+      <span>${esc(stepName(s))} ${vMiss ? '<span class="ag-miss">· بلا ملف</span>' : ''}</span>
+      <span class="ag-min">${estimated(i) ? '≈' : ''}${Math.round(stepMin(i))} د</span>
+      <span></span>
+    </button>`;
+  });
+  $('#aglist').innerHTML = html;
+  $('#agtotal').textContent = `المدة المخططة ${hm(plannedTotal())} · ≈ تقديرية: تُحسب من مدة الفيديو × ${CONFIG.taskFactor} حتى تضبطها`;
+  $('#aglist').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { toggleAgenda(false); go(+b.dataset.go); });
+}
+function toggleAgenda(show){
+  const box = $('#agenda'); box.hidden = show === undefined ? !box.hidden : !show;
+  renderAgenda();
+}
+
+function fit(){
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `scale(${k})`;
+  vp.style.width = 1280 * k + 'px'; vp.style.height = 720 * k + 'px';
+}
+
+function mountPresenter(){
+  view = 'presenter';
+  document.body.className = '';
+  $('#app').innerHTML = `<main class="presenter" id="pres">
+      <div class="vwrap"><div class="viewport" id="vp"><div class="stage" id="stage"></div></div></div>
+      <nav class="bar">
+        <button id="bprev" title="السابق (PageUp أو →)">→ السابق</button>
+        <button id="bnext" title="التالي (PageDown أو ←)">التالي ←</button>
+        <span class="grow" id="bstep"></span>
+        <span class="mini" id="bmini" hidden></span>
+        <span class="clock" id="bclock"></span>
+        <button id="blink" hidden>انسخ رابط المهمة</button>
+        <button id="bag" title="A">الجدول</button>
+        <button id="bstu">صفحة الطلاب</button>
+        <button id="bfs" title="F">ملء الشاشة</button>
+      </nav>
+    </main>
+    <div class="agenda" id="agenda" hidden>
+      <div class="ag-panel">
+        <div class="ag-head"><h2>جدول الورشة</h2>
+          <div style="display:flex;gap:8px"><button class="btn" id="agreset">صفّر الساعة</button><button class="btn btn-navy" id="agclose">إغلاق</button></div></div>
+        <div class="ag-total" id="agtotal"></div>
+        <div id="aglist"></div>
+      </div>
+    </div>`;
+  stage = $('#stage'); vp = $('#vp');
+  $('#bprev').onclick = () => go(cur - 1);
+  $('#bnext').onclick = () => go(cur + 1);
+  $('#bag').onclick = () => toggleAgenda();
+  $('#agclose').onclick = () => toggleAgenda(false);
+  $('#agreset').onclick = () => { sessionStart = cur > 0 ? Date.now() - plannedAt(cur) * 60000 : null; store.set('start', sessionStart); tick(); toast('صُفّرت الساعة'); };
+  $('#agenda').onclick = e => { if (e.target.id === 'agenda') toggleAgenda(false); };
+  $('#bstu').onclick = () => window.open(studentLink('') || (location.href.split('#')[0] + '#student'), '_blank');
+  $('#bfs').onclick = fullscreen;
+  $('#blink').onclick = async () => toast(await copy(studentLink(STEPS[cur].id)) ? 'نُسخ رابط المهمة؛ الصقه في محادثة الاجتماع' : 'تعذّر النسخ');
+  const pres = $('#pres');
+  pres.addEventListener('mousemove', () => {
+    pres.classList.add('bar-on'); clearTimeout(pres.h);
+    pres.h = setTimeout(() => { if (!pres.querySelector('.bar:hover')) pres.classList.remove('bar-on'); }, 2500);
+  });
+  fit(); render();
+}
+function fullscreen(){
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
+}
+
+document.addEventListener('keydown', e => {
+  if (view !== 'presenter') return;
+  if (e.target.closest?.('input,textarea')) return;
+  const s = STEPS[cur], k = e.key;
+  if (k === 'Escape'){ toggleAgenda(false); return; }
+  if (['PageDown','ArrowLeft','n','N'].includes(k)){ e.preventDefault(); go(cur + 1); }
+  else if (['PageUp','ArrowRight','p','P'].includes(k)){ e.preventDefault(); go(cur - 1); }
+  else if (k === ' '){
+    if (e.target.tagName === 'VIDEO') return;   // عناصر التحكم في الفيديو تتولاها
+    e.preventDefault();
+    if (s.type === 'task'){ tToggle(timerFor(cur)); tick(); }
+    else if ($('#vid')){ const v = $('#vid'); v.paused ? v.play() : v.pause(); }
+  }
+  else if (k === 'a' || k === 'A') toggleAgenda();
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === 'h' || k === 'H') $('#pres').classList.toggle('bar-pin');
+  else if ((k === '+' || k === '=') && s.type === 'task'){ tAdd(timerFor(cur), 60); tick(); }
+  else if ((k === 'r' || k === 'R') && s.type === 'task'){ tReset(timerFor(cur), cur); tick(); }
+});
+addEventListener('resize', () => { if (view === 'presenter') fit(); });
+setInterval(() => { if (view === 'presenter') tick(); }, 250);
+
+/* =====================================================================
+   صفحة الطلاب: المهام والأوامر فقط
+   ===================================================================== */
+function mountStudent(focus){
+  view = 'student';
+  document.body.className = 'student';
+  const ticks = store.get('done', {});
+  const items = STEPS.filter(s => s.type === 'task' || s.type === 'try');
+  const card = s => {
+    if (s.type === 'try'){
+      const txt = esc(s.text).replace(/&lt;code&gt;/g, '<code>').replace(/&lt;\/code&gt;/g, '</code>');
+      return `<article class="card" id="t-${s.id}"><div class="badges"><span class="b b-sub">جرّب الآن</span></div>
+        <p class="try-text">${txt}</p>${s.hint ? `<p class="check">${esc(s.hint)}</p>` : ''}</article>`;
+    }
+    const i = STEPS.indexOf(s);
+    const prompts = s.prompts.map((p, j) => `<div class="sp">
+        <div class="sp-h"><b>${esc(p.label)}</b>${p.paste ? '<span class="pnote">الصقها في إعدادات المشروع، لا في المحادثة</span>' : ''}</div>
+        <pre>${esc(p.text)}</pre>
+        <div class="pact">
+          <button class="btn btn-navy" data-copy="${s.id}:${j}">${p.paste ? 'انسخ التعليمات' : 'انسخ الأمر'}</button>
+          ${p.paste ? '' : `<button class="btn" data-ai="chatgpt" data-p="${s.id}:${j}">افتح في ChatGPT</button><button class="btn" data-ai="claude" data-p="${s.id}:${j}">افتح في Claude</button>`}
+        </div></div>`).join('');
+    const dn = s.done.map((d, j) => { const key = s.id + ':' + j;
+      return `<label><input type="checkbox" data-done="${key}" ${ticks[key] ? 'checked' : ''}> <span>${esc(d)}</span></label>`; }).join('');
+    return `<article class="card" id="t-${s.id}">
+      <div class="badges">${badgesHTML(s, i)}</div>
+      <h2>${esc(s.title)}</h2>
+      <p class="goal">${esc(s.goal)}</p>
+      ${prompts}
+      <div class="sdone"><div class="l1">تكتمل المهمة حين</div>${dn}</div>
+      ${s.check ? `<p class="check"><b>قبل أن تكمل:</b> ${esc(s.check)}</p>` : ''}
+    </article>`;
+  };
+  $('#app').innerHTML = `<header class="s-head"><div class="s-wrap">
+      <img class="s-logo" src="assets/logo-on-dark.svg" alt="">
+      <h1>من طالب إلى موظف</h1>
+      <p>مهام الورشة وأوامرها. افتح المهمة التي يعرضها المدرّب، واقرأ الأمر قبل أن ترسله.</p>
+    </div></header>
+    <main class="s-wrap">
+      <nav class="s-nav">${items.map(s => `<a href="#student/${s.id}" class="${s.id === focus ? 'on' : ''}">${s.type === 'task' ? s.n + ' · ' + esc(s.title) : 'جرّب الآن'}</a>`).join('')}</nav>
+      <p class="s-note">«افتح في ChatGPT» أو «افتح في Claude» يرسل الأمر إلى التطبيق مباشرة وينسخه أيضًا، و«انسخ» لأي تطبيق آخر.
+        لا رقم هوية ولا جوال ولا كلمة مرور في أي محادثة.${CONFIG.materialsUrl ? ` <a href="${esc(CONFIG.materialsUrl)}" target="_blank" rel="noopener">مواد الورشة</a>` : ''}</p>
+      ${items.map(card).join('')}
+    </main>
+    <footer class="s-foot"><img src="assets/band.svg" alt=""></footer>`;
+  const promptOf = key => { const [id, j] = key.split(':'); return STEPS.find(x => x.id === id).prompts[+j].text; };
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => toast(await copy(promptOf(b.dataset.copy)) ? 'نُسخ' : 'تعذّر النسخ'));
+  document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => openAI(b.dataset.ai, promptOf(b.dataset.p)));
+  document.querySelectorAll('[data-done]').forEach(c => c.onchange = () => { ticks[c.dataset.done] = c.checked; store.set('done', ticks); });
+  if (focus){ const el = document.getElementById('t-' + focus); if (el){ el.classList.add('on'); el.scrollIntoView({block:'start'}); } }
+}
+
+/* =====================================================================
+   التوجيه
+   ===================================================================== */
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  return mountStudent(h.startsWith('student') ? (h.split('/')[1] || '') : '');   // نسخة الطلاب: صفحة الطلاب فقط
+  if (h.startsWith('p/')){   // #p/<id>: افتح خطوة بعينها
+    const i = STEPS.findIndex(s => s.id === h.slice(2));
+    if (i >= 0) cur = i;
+  }
+  mountPresenter();
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
