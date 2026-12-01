@@ -102,6 +102,7 @@ button{font-family:inherit;cursor:pointer}
 .cover-title{position:absolute;right:120px;top:262px;margin:0;font-size:46px;font-weight:700;color:var(--green)}
 .cover-sub{position:absolute;right:120px;top:352px;margin:0;font-size:25px;color:#fff}
 .cover-meta{position:absolute;right:120px;top:410px;margin:0;font-size:18px;color:#C9D6E4}
+.cover-student{position:absolute;right:120px;top:452px;font-size:17px;color:#fff;text-underline-offset:4px}
 .cover-band{position:absolute;left:64px;width:1152px;top:512px}
 
 .try-label{position:absolute;right:80px;top:92px;background:var(--deep);color:#fff;height:36px;padding:0 24px;border-radius:18px;display:flex;align-items:center;font-size:15px;font-weight:700}
@@ -170,12 +171,26 @@ body.student{background:#fff;color:var(--ink)}
 .card .goal{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--navy);line-height:1.5}
 .sp{margin:14px 0}
 .sp-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px;font-size:15px;color:var(--navy)}
-.sp pre{margin:0;background:var(--card);border-radius:12px;padding:12px 14px;font-family:var(--font);font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;color:var(--ink)}
+.sp > pre{margin:0;background:var(--card);border-radius:12px;padding:12px 14px;font-family:var(--font);font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;color:var(--ink)}
 .sdone{background:var(--deep);color:#fff;border-radius:12px;padding:14px 16px;margin-top:14px}
 .sdone label{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.5;margin:6px 0;cursor:pointer}
 .sdone input{width:18px;height:18px;margin-top:3px;accent-color:var(--green);flex:0 0 auto}
 .card .check{color:var(--ink);font-size:15px;margin-top:12px}
 .card .check b{color:var(--green-ink)}
+.reference{margin:16px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px}
+.reference figcaption{margin-bottom:8px;font-weight:700;color:var(--navy)}
+.reference-note{margin:10px 0 0;font-size:14px;line-height:1.55}
+.reference-tree{margin:0;text-align:left;font:15px/1.4 Consolas,monospace;overflow-x:auto}
+.reference-scroll{overflow-x:auto}
+.reference table{width:100%;border-collapse:collapse;font-size:14px}
+.reference th,.reference td{padding:8px;text-align:right;border-bottom:1px solid var(--line)}
+.reference th{color:var(--navy);background:#e3eaf1;white-space:nowrap}
+.reference-tracker td{white-space:nowrap}
+.live-reference{top:105px}
+.live-reference .reference{margin-top:20px;padding:18px 22px}
+.live-reference .reference figcaption,.live-reference .reference-note{font-size:20px}
+.live-reference .reference-tree{font-size:20px}
+.live-reference .reference table{font-size:20px}
 .card .try-text{font-size:20px;font-weight:700;color:var(--navy);line-height:1.7;white-space:pre-line}
 .card .try-text code{direction:ltr;unicode-bidi:isolate;font-family:Consolas,monospace;background:var(--card);padding:1px 8px;border-radius:6px;color:var(--green-ink)}
 .s-foot{padding:24px 16px 40px}
@@ -210,6 +225,41 @@ const CONFIG = {
           prompts[].paste = يُلصق في الإعدادات لا في المحادثة (زر نسخ فقط).
    ===================================================================== */
 const INSTRUCTIONS = `ساعدني في العمل على مساري المهني باستخدام ملفي ومواد هذا المشروع. اسألني إذا احتجت معلومة تؤثر في النتيجة. استند إلى المصادر عند ذكر مهارة أو إنجاز أو رقم، ووضّح ما تعذّر التحقق منه. في البحث، أرفق روابط الإعلانات واترك لي قرار التقديم. اسألني قبل نشر أي ملف أو مشاركة بياناتي.`;
+
+const CAREER_FOLDERS = ['documents/achievements/', 'documents/postings/', 'rubrics/', 'cv/', 'skills/', 'site/'];
+const CAREER_LAYOUT = {
+  label:'خريطة المجلد بعد إكمال التمارين',
+  tree:`career/
+├── profile.md
+├── documents/
+│   ├── achievements/
+│   └── postings/
+├── rubrics/<path-name>/v1.md
+├── opportunities.xlsx
+├── cv/cv.docx
+├── skills/tailor-ats-cv/SKILL.md
+└── site/index.html`,
+  note:'ضع ملفك المهني الذي جهّزته مع المدرّب في جذر career. أضف بقية الملفات أثناء التمارين.',
+};
+const RUBRIC_COLUMNS = ['المعيار', 'الوزن', 'طريقة منح الدرجة', 'المصدر في ملفي'];
+const CAREER_RUBRIC = {
+  label:'نموذج لمعايير التقييم',
+  columns:RUBRIC_COLUMNS,
+  rows:[
+    ['ملاءمة المهام', '٥٠', '٥٠ لمعظم المهام، ٢٥ لبعضها، وصفر إذا لم تتوافق', 'المهام المستهدفة'],
+    ['مستوى الفرصة', '٣٠', '٣٠ للمرحلة المطلوبة، ١٥ لمرحلة قريبة، وصفر لمرحلة بعيدة', 'المرحلة المهنية'],
+    ['الموقع أو نمط العمل', '٢٠', '٢٠ للخيار المفضّل، ١٠ لبديل مقبول، وصفر لخيار غير مناسب', 'تفضيلات العمل'],
+  ],
+  note:'الأوزان في المثال مجموعها ١٠٠. اختر ما يناسبك واحفظ الإصدار الأول داخل مجلد مسارك في rubrics/.',
+};
+const TRACKER_COLUMNS = ['الجهة', 'المسمى', 'المدينة', 'الرابط', 'تاريخ النشر', 'أول ظهور', 'الدرجة', 'الروبرك', 'الحالة', 'آخر متابعة'];
+const CAREER_TRACKER = {
+  label:'أعمدة جدول الفرص مع صفّ توضيحي',
+  columns:TRACKER_COLUMNS,
+  rows:[['جهة تدريبية', 'متدرب', 'عن بُعد', 'رابط الإعلان', 'من الإعلان', 'يوم العثور عليه', '٨٠ / ١٠٠', 'اسم-المسار/v1', 'جديد', 'يوم المراجعة']],
+  wide:true,
+  note:'لكل رابط صف واحد في opportunities.xlsx. عند تكرار الرابط، راجع الصف نفسه وحدّث تاريخ آخر متابعة.',
+};
 
 const STEPS = [
   /* ---------- ١ · الافتتاح ---------- */
@@ -249,10 +299,15 @@ const STEPS = [
   {id:'v-setup', type:'video', section:'المسار المهني', title:'التهيئة والتعليمات',
     src:'../videos/out/career-setup/career-setup_v01.mp4', est:9,
     live:['أنشئ المشروع واربط مجلد ملفاتك أو ارفع الملفات اللازمة','اضبط ذاكرة المشروع إن توفرت، وأضف تعليمات العمل']},
+  {id:'career-layout', type:'live', section:'المسار المهني', min:2, title:'مجلد المسار المهني', reference:CAREER_LAYOUT},
   {id:'setup', type:'task', section:'المسار المهني', n:1, min:10, title:'جهّز مشروعك المهني',
-    goal:'أنشئ مشروعًا مهنيًا في التطبيق الذي تستخدمه. اربط مجلد ملفاتك أو ارفع ملفك المهني والأدلة التي تحتاجها، ثم أضف التعليمات في إعدادات المشروع.',
-    prompts:[{label:'تعليمات المشروع', paste:true, text:INSTRUCTIONS}],
-    done:['ظهر ملفي المهني وأدلتي في المشروع','حفظت التعليمات في إعدادات المشروع'],
+    goal:'أنشئ مشروعًا مهنيًا في تطبيقك. اربط مجلد career الذي جهّزته مع المدرّب، أو ارفع ملفك المهني والأدلة التي تحتاجها.',
+    prompts:[
+      {label:'١. أضف تعليمات المشروع', paste:true, text:INSTRUCTIONS},
+      {label:'٢. جهّز مجلدات العمل', reference:CAREER_LAYOUT,
+        text:`داخل مجلد career الذي يحتوي على profile.md، أنشئ المجلدات التالية إن لم تكن موجودة: ${CAREER_FOLDERS.join('، ')}. اترك ملفي والملفات الموجودة كما هي. أعطني شجرة المجلد بعد التهيئة. إذا تعذّر إنشاء المجلدات من التطبيق، اعرض الشجرة لأرتّبها يدويًا.`},
+    ],
+    done:['حفظت التعليمات ووصل المشروع إلى ملفي وأدلتي','أنشأت مجلدات العمل ووضعت أدلتي في documents/achievements/'],
     check:'إذا ظهر خيار ذاكرة المشروع، اختر ما يناسبك كما في الفيديو.'},
 
   {id:'v-connectors', type:'video', section:'المسار المهني', title:'الموصّلات',
@@ -261,16 +316,22 @@ const STEPS = [
   {id:'v-opps', type:'video', section:'المسار المهني', title:'معايير تقييم الفرص',
     src:'../videos/out/career-opps/career-opps_v03.mp4', est:6,
     live:['حدّد معايير تناسب مسارك وأعط كل معيار وزنًا','استخدم المعيار نفسه لترتيب الفرص']},
+  {id:'rubric-layout', type:'live', section:'المسار المهني', min:2, title:'الروبرك · كيف تُحسب الدرجة؟', reference:CAREER_RUBRIC},
   {id:'v-search', type:'video', section:'المسار المهني', title:'البحث والتسجيل',
     src:'../videos/out/career-search/career-search_v02.mp4', est:6,
     live:['ابحث باستخدام ملفك ومعاييرك','احفظ الإعلانات وحدّث جدول الفرص، ثم رتّبه حسب الدرجة']},
+  {id:'tracker-layout', type:'live', section:'المسار المهني', min:2, title:'جدول متابعة الفرص', reference:CAREER_TRACKER},
   {id:'opps', type:'task', section:'المسار المهني', n:2, min:15, title:'ابحث عن فرص ورتّبها',
     goal:'حدّد معاييرك، ثم ابحث عن فرص لمسار واحد ورتّبها. استخدم موصّل Indeed إن كان متاحًا، أو أرفق إعلانات وجدتها بنفسك.',
     prompts:[
-      {label:'١. حدّد معايير التقييم', text:`اقرأ ملفي المهني واقترح معايير أقيّم بها فرص العمل أو التدريب في مساري. أعط كل معيار وزنًا بحسب أولوياتي، بحيث يكون المجموع ١٠٠. اعرض المعايير والأوزان عليّ، ثم احفظها في المشروع بعد موافقتي.`},
-      {label:'٢. ابحث وسجّل ورتّب', text:`استخدم ملفي المهني والمعايير المعتمدة. ابحث عبر Indeed إن كان متاحًا، أو قيّم الإعلانات التي أشاركها. احفظ كل إعلان في ملف، وحدّثه إذا تكرر رابطه. سجّل المسمى والجهة والموقع والرابط والدرجة من ١٠٠ وسببها في جدول Excel، ورتّبه من الأعلى درجةً إلى الأقل. اترك لي قرار التقديم.`},
+      {label:'١. حدّد معايير التقييم', reference:CAREER_RUBRIC,
+        text:`اقرأ career/profile.md واقترح معايير تناسب مساري. استخدم هذه الأعمدة: ${RUBRIC_COLUMNS.join('، ')}. وزّع ١٠٠ نقطة بحسب أولوياتي، ووضّح متى تمنح الدرجة الكاملة أو الجزئية أو الصفر. اعرض المعايير عليّ، وبعد موافقتي احفظ الإصدار الأول باسم v1.md في مجلد باسم مساري داخل career/rubrics/.`},
+      {label:'٢. ابحث وسجّل ورتّب', reference:CAREER_TRACKER,
+        text:`ابحث عبر Indeed إن كان متاحًا، أو قيّم الإعلانات التي أشاركها. استند إلى ملفي المهني وأحدث روبرك معتمد لمساري. احفظ كل إعلان في ملف Markdown داخل career/documents/postings/، متضمنًا الرابط والمتطلبات. أنشئ أو حدّث career/opportunities.xlsx بهذه الأعمدة: ${TRACKER_COLUMNS.join('، ')}.
+
+سجّل الدرجة من ١٠٠ ومسار الروبرك وإصداره، ورتّب الفرص من الأعلى درجةً إلى الأقل. أضف صفًا لكل رابط جديد وحدّد حالته «جديد». إذا غاب تاريخ النشر، اكتب «غير مذكور». للرابط المسجّل، حدّث ملف الإعلان وآخر متابعة، وأبقِ أول ظهور وحالة التقديم كما هما. اترك لي قرار التقديم.`},
     ],
-    done:['راجعت الأوزان ومجموعها ١٠٠','فتحت رابطًا من الجدول، وراجعت درجته، واخترت إعلانًا للسيرة'],
+    done:['حفظت الروبرك لمساري وراجعت أن مجموع أوزانه ١٠٠','فتحت جدول الفرص وراجعت رابطًا ودرجته، واخترت إعلانًا للسيرة'],
     check:'أرسل الأمر الثاني بعد اعتماد المعايير في المحادثة نفسها.'},
 
   {id:'v-auto', type:'video', section:'المسار المهني', title:'الأتمتة',
@@ -278,7 +339,7 @@ const STEPS = [
     live:['جدول البحث نفسه وراجع وقت التشغيل','اعرض الموافقات والصلاحيات والتنبيهات']},
   {id:'auto', type:'task', section:'المسار المهني', n:3, min:5, title:'جدول البحث عن الفرص', plan:'اختياري',
     goal:'إذا كانت الجدولة متاحة في تطبيقك، كرّر بحثك في موعد أسبوعي تختاره.',
-    prompts:[{label:'جدولة البحث', text:`جدول البحث عن الفرص أسبوعيًا. اسألني عن اليوم والوقت والمنطقة الزمنية. في كل تشغيل، استخدم معاييري التي اعتمدتها وحدّث جدول الفرص دون تكرار الروابط. نبّهني بالفرص الجديدة فقط، واترك لي التقديم ومراسلة الجهات. اعرض موعد التشغيل وإعدادات التنبيه لأراجعها.`}],
+    prompts:[{label:'جدولة البحث', text:`جدول البحث عن الفرص أسبوعيًا. اسألني عن اليوم والوقت والمنطقة الزمنية. كرّر البحث بأحدث روبرك معتمد لمساري، واحفظ الإعلانات وحدّث career/opportunities.xlsx بالأعمدة نفسها ومن دون تكرار الروابط. نبّهني بالفرص الجديدة فقط، واترك لي التقديم ومراسلة الجهات. اعرض موعد التشغيل وإعدادات التنبيه لأراجعها.`}],
     done:['ظهر موعد التشغيل الصحيح في قائمة المهام','راجعت مصادر البحث والصلاحيات والتنبيهات']},
 
   {id:'v-achieve', type:'live', section:'المسار المهني', min:4, title:'جهّز أدلتك للسيرة',
@@ -291,7 +352,7 @@ const STEPS = [
     live:['استخدم الملف المهني والإعلان والأدلة','راجع صفحة Word واختبر نسخ النص']},
   {id:'cv', type:'task', section:'المسار المهني', n:4, min:10, title:'خصّص سيرتك لإعلان',
     goal:'افتح محادثة في مشروعك وأرفق الإعلان الذي اخترته أو الصق نصّه. جهّز الأدلة المرتبطة به قبل إرسال الأمر.',
-    prompts:[{label:'اكتب السيرة وافحصها', text:`اكتب سيرة Word من صفحة واحدة للإعلان الذي اخترته، بالاعتماد على ملفي وأدلتي. استخدم عناوين مألوفة ونقاطًا قصيرة، ورتّب الخبرات والمشاريع من الأحدث إلى الأقدم. استخدم كلمات الإعلان التي تنطبق على خبرتي، واذكر الأرقام التي يدعمها دليل فقط. اجعل النص قابلًا للتحديد والنسخ، بلا صور أو جداول أو مربعات نص. افحص السيرة قبل تسليمها، واذكر لي خارج السيرة مصدر كل إنجاز أو رقم استخدمته.`}],
+    prompts:[{label:'اكتب السيرة وافحصها', text:`اكتب سيرة Word من صفحة واحدة للإعلان الذي اخترته، بالاعتماد على ملفي وأدلتي، واحفظها في career/cv/cv.docx. استخدم عناوين مألوفة ونقاطًا قصيرة، ورتّب الخبرات والمشاريع من الأحدث إلى الأقدم. استخدم كلمات الإعلان التي تنطبق على خبرتي، واذكر الأرقام التي يدعمها دليل فقط. اجعل النص قابلًا للتحديد والنسخ، بلا صور أو جداول أو مربعات نص. افحص السيرة قبل تسليمها، واذكر لي خارج السيرة مصدر كل إنجاز أو رقم استخدمته.`}],
     done:['فتحت السيرة في Word وتأكدت أنها صفحة واحدة ونصّها قابل للنسخ','قارنت الإنجازات والأرقام بأدلتي، وراجعت ملاءمة السيرة للإعلان'],
     check:'إذا تعذّر على التطبيق إنشاء ملف Word، اطلب النص وانسخه إلى Word للمراجعة.'},
 
@@ -310,8 +371,8 @@ const STEPS = [
   {id:'skill', type:'task', section:'المسار المهني', n:5, min:10, title:'حوّل خطوات السيرة إلى مهارة',
     goal:'ارجع إلى محادثة السيرة التي راجعتها. حوّل خطواتها إلى مهارة، ثم جرّبها على إعلان آخر.',
     prompts:[
-      {label:'١. أنشئ المهارة', text:`حوّل طريقة إعداد السيرة التي راجعناها إلى مهارة قابلة لإعادة الاستخدام في ملف SKILL.md. حدّد متى تُستخدم، والمدخلات المطلوبة، وخطوات تخصيص السيرة وفحصها. اجعل التعليمات تصلح لأي إعلان واحذف منها الأسماء والأرقام الخاصة بسيرتي الحالية.`},
-      {label:'٢. جرّبها على إعلان آخر', text:`طبّق مهارة السيرة على الإعلان الجديد الذي أرفقته. قدّم السيرة ونتيجة فحصها. إذا أخفقت في شرط، حدّد ما يحتاج إلى تعديل في تعليمات المهارة.`},
+      {label:'١. أنشئ المهارة', text:`حوّل طريقة إعداد السيرة التي راجعناها إلى مهارة قابلة لإعادة الاستخدام في career/skills/tailor-ats-cv/SKILL.md. حدّد متى تُستخدم، والمدخلات المطلوبة، وخطوات تخصيص السيرة وفحصها. اجعل التعليمات تصلح لأي إعلان واحذف منها الأسماء والأرقام الخاصة بسيرتي الحالية.`},
+      {label:'٢. جرّبها على إعلان آخر', text:`طبّق مهارة السيرة على الإعلان الجديد الذي أرفقته. احفظ السيرة الثانية باسم مختلف داخل career/cv/، وقدّم نتيجة فحصها. إذا أخفقت في شرط، حدّد ما يحتاج إلى تعديل في تعليمات المهارة.`},
     ],
     done:['قرأت SKILL.md وتأكدت أن خطواته تصلح لإعلان آخر','قارنت السيرة الثانية بالإعلان وأصلحت التعليمات إن لزم'],
     check:'في التجربة الثانية، استدعِ المهارة من التطبيق إن كانت متاحة، أو أرفق ملف SKILL.md في المحادثة.'},
@@ -327,7 +388,7 @@ const STEPS = [
     live:['شاهد نشر مجلد الموقع عبر Cloudflare','افتح الرابط العام وتحقّق مما يراه الزائر','تعرّف على ملفات robots.txt وsitemap.xml وllms.txt']},
   {id:'web', type:'task', section:'حضورك على الإنترنت', n:6, min:12, title:'ابنِ صفحة تعرض مشروعك',
     goal:'اختر مشروعًا يمكنك مشاركة تفاصيله. بعد البناء، افتح المعاينة على الجوال أو بحجم شاشته، واطلب تعديلًا واحدًا بناءً على ما تراه.',
-    prompts:[{label:'ابنِ الصفحة', text:`ابنِ صفحة مهنية واحدة مناسبة للجوال. استخدم المعلومات التي أسمح بنشرها من ملفي، وابرز مشروعًا أختاره من أعمالي. وضّح دوري وما أنجزته بالاستناد إلى أدلتي. احفظ الصفحة في مجلد الموقع بصيغة HTML وأعطني طريقة معاينتها محليًا. احتفظ بملفات الأدلة والبيانات الخاصة خارج مجلد الموقع.`}],
+    prompts:[{label:'ابنِ الصفحة', text:`ابنِ صفحة مهنية واحدة مناسبة للجوال. استخدم المعلومات التي أسمح بنشرها من ملفي، وابرز مشروعًا أختاره من أعمالي. وضّح دوري وما أنجزته بالاستناد إلى أدلتي. احفظ الصفحة في career/site/index.html وأعطني طريقة معاينتها محليًا. احتفظ بملفات الأدلة والبيانات الخاصة خارج مجلد الموقع.`}],
     done:['فتحت معاينة الصفحة وتحققت منها بعد التعديل','وصف المشروع يطابق أدلتي، والمحتوى المعروض مناسب للمشاركة'],
     check:'النشر اختياري. إذا نشرت عبر Cloudflare كما في العرض، راجع محتوى مجلد الموقع أولًا ثم افتح الرابط العام وجرّبه.'},
 
@@ -462,16 +523,30 @@ function viewCover(){
     <h1 class="cover-title">من طالب إلى موظف</h1>
     <p class="cover-sub">ورشة تطبيقية لرفع الإنتاجية بالذكاء الاصطناعي لطلاب الجامعات</p>
     <p class="cover-meta">الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)</p>
+    ${CONFIG.studentUrl ? `<a class="cover-student" href="${esc(CONFIG.studentUrl)}" target="_blank" rel="noopener">صفحة الطلاب · <bdi dir="ltr">${esc(CONFIG.studentUrl.replace(/^https:\/\//, ''))}</bdi></a>` : ''}
     <img class="cover-band" src="assets/band-cover.svg" alt="">`;
+}
+function referenceHTML(reference){
+  const content = reference.tree
+    ? `<pre class="reference-tree" dir="ltr">${esc(reference.tree)}</pre>`
+    : `<div class="reference-scroll"${reference.wide ? ' tabindex="0"' : ''}>
+        <table class="${reference.wide ? 'reference-tracker' : ''}" aria-label="${esc(reference.label)}">
+          <thead><tr>${reference.columns.map(col => `<th scope="col">${esc(col)}</th>`).join('')}</tr></thead>
+          <tbody>${reference.rows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+  return `<figure class="reference"><figcaption>${esc(reference.label)}</figcaption>
+    ${content}<p class="reference-note">${esc(reference.note)}</p></figure>`;
 }
 function viewLive(s, i, fallback){
   // ما يخص المدرّب (المدة، وغياب الفيديو) في الشريط والجدول، لا على الشريحة
   const badges = [`<span class="b b-n">${esc(s.badge || 'مباشر')}</span>`];
   const pts = fallback ? (s.live || []) : (s.points || []);
-  return chromeDark + `<div class="live">
+  return chromeDark + `<div class="live${s.reference ? ' live-reference' : ''}">
     <div class="badges">${badges.join('')}</div>
     <h1 class="live-title">${esc(s.title)}</h1>
     ${s.subtitle ? `<p class="live-sub">${esc(s.subtitle)}</p>` : ''}
+    ${s.reference ? referenceHTML(s.reference) : ''}
     ${pts.length ? `<ul class="points">${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
     ${s.question ? `<div class="q"><b>سؤال:</b> ${esc(s.question)}</div>` : ''}
   </div>`;
@@ -742,6 +817,7 @@ function mountStudent(focus){
     }
     const prompts = s.prompts.map((p, j) => `<div class="sp">
         <div class="sp-h"><b>${esc(p.label)}</b>${p.paste ? '<span class="pnote">الصقها في إعدادات المشروع</span>' : ''}</div>
+        ${p.reference ? referenceHTML(p.reference) : ''}
         <pre>${esc(p.text)}</pre>
         <div class="pact">
           <button class="btn btn-navy" data-copy="${s.id}:${j}">${p.paste ? 'انسخ التعليمات' : 'انسخ الأمر'}</button>
